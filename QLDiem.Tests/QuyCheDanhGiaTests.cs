@@ -164,6 +164,17 @@ public class QuyCheDanhGiaTests
 
     // ----- Điều 9 khoản 3: xếp loại kết quả học tập -----
 
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(1, false)]
+    [InlineData(5, false)]
+    [InlineData(6, true)]
+    [InlineData(8, true)]
+    public void DuSoMonDeXepLoai_CanItNhatSauMonTinhDiem(int soMonDiemSo, bool mongDoi)
+    {
+        Assert.Equal(mongDoi, QuyCheDanhGia.DuSoMonDeXepLoai(soMonDiemSo));
+    }
+
     [Fact]
     public void XepLoai_Tot_KhiMoiMonTu65VaItNhatSauMonTu80()
     {
@@ -271,6 +282,15 @@ public class QuyCheDanhGiaTests
 
         Assert.Equal(DanhHieu.KhongDat,
             QuyCheDanhGia.XetDanhHieu(MucDanhGia.Tot, MucDanhGia.Kha, diems));
+    }
+
+    [Fact]
+    public void DanhHieu_KhongDat_KhiChuaCoKetQuaRenLuyen()
+    {
+        var diems = new[] { 9.0m, 9.2m, 9.5m, 9.1m, 9.3m, 9.0m };
+
+        Assert.Equal(DanhHieu.KhongDat,
+            QuyCheDanhGia.XetDanhHieu(MucDanhGia.Tot, null, diems));
     }
 
     // ----- Kiểm tra đủ đầu điểm -----

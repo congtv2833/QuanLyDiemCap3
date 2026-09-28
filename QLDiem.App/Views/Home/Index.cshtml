@@ -78,18 +78,27 @@
                                        asp-route-lopId="@lop.LopId" asp-route-hocKy="@((int)hocKy)">@lop.TenLop</a>
                                 </td>
                                 <td class="text-center">@lop.SiSo</td>
-                                <td class="text-center">@lop.SoTot</td>
-                                <td class="text-center">@lop.SoKha</td>
-                                <td class="text-center">@lop.SoDat</td>
-                                <td class="text-center">@lop.SoChuaDat</td>
-                                <td>
-                                    <div class="progress" style="height: 16px;">
-                                        <div class="progress-bar @HienThi.MauTyLe(lop.TyLeTuDatTroLen)"
-                                             style="width: @lop.TyLeTuDatTroLen.ToString(System.Globalization.CultureInfo.InvariantCulture)%">
-                                            @lop.TyLeTuDatTroLen%
+                                @if (!lop.DuSoMonXepLoai)
+                                {
+                                    <td colspan="5" class="text-center text-muted small">
+                                        Chưa xếp loại &ndash; chưa phân công đủ @QuyCheDanhGia.SoMonToiThieuDatNguong môn tính điểm
+                                    </td>
+                                }
+                                else
+                                {
+                                    <td class="text-center">@lop.SoTot</td>
+                                    <td class="text-center">@lop.SoKha</td>
+                                    <td class="text-center">@lop.SoDat</td>
+                                    <td class="text-center">@lop.SoChuaDat</td>
+                                    <td>
+                                        <div class="progress" style="height: 16px;">
+                                            <div class="progress-bar @HienThi.MauTyLe(lop.TyLeTuDatTroLen)"
+                                                 style="width: @lop.TyLeTuDatTroLen.ToString(System.Globalization.CultureInfo.InvariantCulture)%">
+                                                @lop.TyLeTuDatTroLen%
+                                            </div>
                                         </div>
-                                    </div>
-                                </td>
+                                    </td>
+                                }
                             </tr>
                         }
                         </tbody>

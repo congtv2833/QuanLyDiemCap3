@@ -50,8 +50,31 @@ public class ThongKeController : Controller
 
         ViewBag.Lop = lop;
         ViewBag.HocKy = hocKy;
+        ViewBag.DuocNhapRenLuyen = DuocNhapRenLuyen(lop);
         return View(_ketQua.LayBangTongKetLop(lopId, hocKy));
     }
+
+    /// <summary>Lưu kết quả rèn luyện của cả lớp; khóa là id học sinh, bỏ trống là chưa đánh giá.</summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult LuuRenLuyen(int lopId, HocKy hocKy, Dictionary<int, MucDanhGia?> renLuyen)
+    {
+        var lop = _db.Lops.AsNoTracking().FirstOrDefault(l => l.Id == lopId);
+        if (lop == null) return NotFound();
+        if (!DuocNhapRenLuyen(lop)) return Forbid();
+
+        var kq = _ketQua.LuuRenLuyen(lopId, hocKy, renLuyen);
+
+        if (kq.ThanhCong) TempData["ThanhCong"] = kq.ThongBao;
+        else TempData["Loi"] = string.Join(" ", kq.Loi);
+
+        return RedirectToAction(nameof(TongKetLop), new { lopId, hocKy = (int)hocKy });
+    }
+
+    /// <summary>Quản trị viên nhập cho mọi lớp; giáo viên chỉ nhập cho lớp mình chủ nhiệm.</summary>
+    private bool DuocNhapRenLuyen(Lop lop) =>
+        User.IsInRole(VaiTro.Admin)
+        || (lop.GiaoVienChuNhiemId != null && lop.GiaoVienChuNhiemId == User.LayGiaoVienId());
 
     /// <summary>Tính lại và ghi kết quả học kỳ cho cả lớp.</summary>
     [HttpPost]

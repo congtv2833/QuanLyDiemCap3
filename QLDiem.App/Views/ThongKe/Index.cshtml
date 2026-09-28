@@ -43,6 +43,8 @@
 else
 {
     var siSo = tong.Sum(t => t.SiSo);
+    // Tỷ lệ chỉ tính trên các lớp đã đủ môn để xếp loại.
+    var siSoXepLoai = tong.Where(t => t.DuSoMonXepLoai).Sum(t => t.SiSo);
     var tot = tong.Sum(t => t.SoTot);
     var kha = tong.Sum(t => t.SoKha);
     var dat = tong.Sum(t => t.SoDat);
@@ -51,19 +53,19 @@ else
     <div class="row g-3 mb-3">
         <div class="col-6 col-lg-3">
             <div class="the-so-lieu"><div class="nhan">Tốt</div><div class="so">@tot</div>
-                <div class="small text-muted">@(siSo == 0 ? 0 : Math.Round(tot * 100.0 / siSo, 1))% tổng số</div></div>
+                <div class="small text-muted">@(siSoXepLoai == 0 ? 0 : Math.Round(tot * 100.0 / siSoXepLoai, 1))% tổng số</div></div>
         </div>
         <div class="col-6 col-lg-3">
             <div class="the-so-lieu"><div class="nhan">Khá</div><div class="so">@kha</div>
-                <div class="small text-muted">@(siSo == 0 ? 0 : Math.Round(kha * 100.0 / siSo, 1))% tổng số</div></div>
+                <div class="small text-muted">@(siSoXepLoai == 0 ? 0 : Math.Round(kha * 100.0 / siSoXepLoai, 1))% tổng số</div></div>
         </div>
         <div class="col-6 col-lg-3">
             <div class="the-so-lieu"><div class="nhan">Đạt</div><div class="so">@dat</div>
-                <div class="small text-muted">@(siSo == 0 ? 0 : Math.Round(dat * 100.0 / siSo, 1))% tổng số</div></div>
+                <div class="small text-muted">@(siSoXepLoai == 0 ? 0 : Math.Round(dat * 100.0 / siSoXepLoai, 1))% tổng số</div></div>
         </div>
         <div class="col-6 col-lg-3">
             <div class="the-so-lieu"><div class="nhan">Chưa đạt</div><div class="so">@chuaDat</div>
-                <div class="small text-muted">@(siSo == 0 ? 0 : Math.Round(chuaDat * 100.0 / siSo, 1))% tổng số</div></div>
+                <div class="small text-muted">@(siSoXepLoai == 0 ? 0 : Math.Round(chuaDat * 100.0 / siSoXepLoai, 1))% tổng số</div></div>
         </div>
     </div>
 
@@ -90,18 +92,27 @@ else
                         <td class="fw-semibold">@l.TenLop</td>
                         <td class="text-center">@l.Khoi</td>
                         <td class="text-center">@l.SiSo</td>
-                        <td class="text-center">@l.SoTot</td>
-                        <td class="text-center">@l.SoKha</td>
-                        <td class="text-center">@l.SoDat</td>
-                        <td class="text-center">@l.SoChuaDat</td>
-                        <td>
-                            <div class="progress" style="height: 16px;">
-                                <div class="progress-bar @HienThi.MauTyLe(l.TyLeTuDatTroLen)"
-                                     style="width: @l.TyLeTuDatTroLen.ToString(System.Globalization.CultureInfo.InvariantCulture)%">
-                                    @l.TyLeTuDatTroLen%
+                        @if (!l.DuSoMonXepLoai)
+                        {
+                            <td colspan="5" class="text-center text-muted small">
+                                Chưa xếp loại &ndash; chưa phân công đủ @QuyCheDanhGia.SoMonToiThieuDatNguong môn tính điểm
+                            </td>
+                        }
+                        else
+                        {
+                            <td class="text-center">@l.SoTot</td>
+                            <td class="text-center">@l.SoKha</td>
+                            <td class="text-center">@l.SoDat</td>
+                            <td class="text-center">@l.SoChuaDat</td>
+                            <td>
+                                <div class="progress" style="height: 16px;">
+                                    <div class="progress-bar @HienThi.MauTyLe(l.TyLeTuDatTroLen)"
+                                         style="width: @l.TyLeTuDatTroLen.ToString(System.Globalization.CultureInfo.InvariantCulture)%">
+                                        @l.TyLeTuDatTroLen%
+                                    </div>
                                 </div>
-                            </div>
-                        </td>
+                            </td>
+                        }
                         <td class="text-end">
                             <a class="btn btn-sm btn-outline-primary" asp-action="TongKetLop"
                                asp-route-lopId="@l.LopId" asp-route-hocKy="@((int)Model.HocKy)">Bảng tổng kết</a>

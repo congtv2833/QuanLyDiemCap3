@@ -155,10 +155,20 @@ public class HocBaVM
     public MucDanhGia XepLoaiHocKyI { get; set; }
     public MucDanhGia XepLoaiHocKyII { get; set; }
     public MucDanhGia XepLoaiCaNam { get; set; }
-    public MucDanhGia XepLoaiRenLuyen { get; set; } = MucDanhGia.Dat;
+    /// <summary>Kết quả rèn luyện cả năm; null khi GVCN chưa đánh giá.</summary>
+    public MucDanhGia? XepLoaiRenLuyen { get; set; }
     public DanhHieu DanhHieu { get; set; } = DanhHieu.KhongDat;
 
+    /// <summary>Học tập đã đủ mức Tốt nhưng chưa có kết quả rèn luyện nên chưa xét được danh hiệu.</summary>
+    public bool DanhHieuChoRenLuyen { get; set; }
+
     public bool DuDieuKienTongKet { get; set; }
+
+    /// <summary>Số môn đánh giá bằng điểm số được phân công cho lớp.</summary>
+    public int SoMonDiemSo { get; set; }
+
+    /// <summary>Lớp có đủ 6 môn tính điểm để xếp loại học tập hay chưa.</summary>
+    public bool DuSoMonXepLoai { get; set; }
 }
 
 public class DongHocBaVM
@@ -212,7 +222,12 @@ public class ThongKeLopVM
     public int SoDat { get; set; }
     public int SoChuaDat { get; set; }
 
-    public double TyLeTuDatTroLen => SiSo == 0 ? 0 : Math.Round((SoTot + SoKha + SoDat) * 100.0 / SiSo, 1);
+    /// <summary>False khi lớp chưa được phân công đủ môn tính điểm - các số đếm xếp loại đều bằng 0.</summary>
+    public bool DuSoMonXepLoai { get; set; } = true;
+
+    public double TyLeTuDatTroLen => SiSo == 0 || !DuSoMonXepLoai
+        ? 0
+        : Math.Round((SoTot + SoKha + SoDat) * 100.0 / SiSo, 1);
 }
 
 public class ThongKeMonVM
@@ -270,6 +285,8 @@ public class XepHangHocSinhVM
     public string HoTen { get; set; } = string.Empty;
     public string TenLop { get; set; } = string.Empty;
     public MucDanhGia XepLoai { get; set; }
+    public bool DuSoMonXepLoai { get; set; }
+    public MucDanhGia? XepLoaiRenLuyen { get; set; }
     public int SoMonTinhDiem { get; set; }
 
     /// <summary>

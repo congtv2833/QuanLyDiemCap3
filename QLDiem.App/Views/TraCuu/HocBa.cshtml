@@ -93,28 +93,35 @@
                 <tbody>
                 <tr>
                     <td style="width: 45%;">Kết quả học tập học kỳ I</td>
-                    <td><span class="@HienThi.CssXepLoai(Model.XepLoaiHocKyI)">@HienThi.TenXepLoai(Model.XepLoaiHocKyI)</span></td>
+                    <td><span class="@HienThi.CssXepLoai(Model.XepLoaiHocKyI, Model.DuSoMonXepLoai)">@HienThi.TenXepLoai(Model.XepLoaiHocKyI, Model.DuSoMonXepLoai)</span></td>
                 </tr>
                 <tr>
                     <td>Kết quả học tập học kỳ II</td>
-                    <td><span class="@HienThi.CssXepLoai(Model.XepLoaiHocKyII)">@HienThi.TenXepLoai(Model.XepLoaiHocKyII)</span></td>
+                    <td><span class="@HienThi.CssXepLoai(Model.XepLoaiHocKyII, Model.DuSoMonXepLoai)">@HienThi.TenXepLoai(Model.XepLoaiHocKyII, Model.DuSoMonXepLoai)</span></td>
                 </tr>
                 <tr>
                     <td>Kết quả học tập cả năm</td>
-                    <td><span class="@HienThi.CssXepLoai(Model.XepLoaiCaNam)">@HienThi.TenXepLoai(Model.XepLoaiCaNam)</span></td>
+                    <td><span class="@HienThi.CssXepLoai(Model.XepLoaiCaNam, Model.DuSoMonXepLoai)">@HienThi.TenXepLoai(Model.XepLoaiCaNam, Model.DuSoMonXepLoai)</span></td>
                 </tr>
                 <tr>
                     <td>Kết quả rèn luyện cả năm</td>
-                    <td><span class="@HienThi.CssXepLoai(Model.XepLoaiRenLuyen)">@HienThi.TenXepLoai(Model.XepLoaiRenLuyen)</span></td>
+                    <td><span class="@HienThi.CssRenLuyen(Model.XepLoaiRenLuyen)">@HienThi.TenRenLuyen(Model.XepLoaiRenLuyen)</span></td>
                 </tr>
                 <tr>
                     <td>Danh hiệu</td>
-                    <td class="fw-semibold">@QuyCheDanhGia.TenDanhHieu(Model.DanhHieu)</td>
+                    <td class="fw-semibold">@(Model.DanhHieuChoRenLuyen ? "Chưa xét – chờ kết quả rèn luyện" : QuyCheDanhGia.TenDanhHieu(Model.DanhHieu))</td>
                 </tr>
                 </tbody>
             </table>
 
-            @if (!Model.DuDieuKienTongKet)
+            @if (!Model.DuSoMonXepLoai)
+            {
+                <div class="alert alert-secondary py-2 small mt-3 mb-0">
+                    Lớp mới được phân công @Model.SoMonDiemSo môn đánh giá bằng điểm số. Cần tối thiểu
+                    @QuyCheDanhGia.SoMonToiThieuDatNguong môn mới xếp loại được học tập (Thông tư 22, Điều 9).
+                </div>
+            }
+            else if (!Model.DuDieuKienTongKet)
             {
                 <div class="alert alert-warning py-2 small mt-3 mb-0">
                     Một số môn chưa đủ đầu điểm nên kết quả cả năm mới là tạm tính.

@@ -2,6 +2,8 @@
 @{
     var lop = (Lop)ViewBag.Lop;
     var hocKy = (HocKy)ViewBag.HocKy;
+    var duocNhapRenLuyen = (bool)ViewBag.DuocNhapRenLuyen;
+    var cacMucRenLuyen = new[] { MucDanhGia.Tot, MucDanhGia.Kha, MucDanhGia.Dat, MucDanhGia.ChuaDat };
     ViewData["Title"] = $"Tổng kết lớp {lop.Ten}";
 }
 
@@ -48,9 +50,28 @@
 else
 {
     <div class="the">
-        <div class="text-muted small mb-2">
-            Thứ hạng sắp theo điểm bình quân các môn - chỉ để tham khảo. Xếp loại lấy theo bộ tiêu chí của Thông tư 22,
-            không lấy theo điểm trung bình chung.
+        @if (!Model[0].DuSoMonXepLoai)
+        {
+            <div class="alert alert-secondary py-2 small">
+                Lớp chưa được phân công đủ @QuyCheDanhGia.SoMonToiThieuDatNguong môn đánh giá bằng điểm số
+                nên chưa xếp loại được học tập (Thông tư 22, Điều 9).
+            </div>
+        }
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <div class="text-muted small">
+                Thứ hạng sắp theo điểm bình quân các môn - chỉ để tham khảo. Xếp loại lấy theo bộ tiêu chí của Thông tư 22,
+                không lấy theo điểm trung bình chung. Danh hiệu do hệ thống tự xét từ kết quả học tập và rèn luyện.
+            </div>
+
+            @if (duocNhapRenLuyen)
+            {
+                <form id="form-ren-luyen" asp-action="LuuRenLuyen" method="post" class="khong-in flex-shrink-0">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="lopId" value="@lop.Id" />
+                    <input type="hidden" name="hocKy" value="@((int)hocKy)" />
+                    <button type="submit" class="btn btn-sm btn-primary">Lưu rèn luyện</button>
+                </form>
+            }
         </div>
         <div class="table-responsive">
             <table class="table table-sm table-hover align-middle mb-0">
@@ -61,8 +82,9 @@ else
                     <th>Họ và tên</th>
                     <th class="text-center" style="width: 110px;">Số môn tính điểm</th>
                     <th class="text-center" style="width: 130px;">Bình quân (tham khảo)</th>
-                    <th class="text-center" style="width: 120px;">Xếp loại</th>
-                    <th class="text-end khong-in" style="width: 140px;"></th>
+                    <th class="text-center" style="width: 120px;">Học tập</th>
+                    <th class="text-center" style="width: 170px;">Rèn luyện</th>
+                    <th class="text-end khong-in" style="width: 110px;"></th>
                 </tr>
                 </thead>
                 <tbody>
@@ -75,7 +97,25 @@ else
                         <td class="text-center">@hs.SoMonTinhDiem</td>
                         <td class="text-center">@HienThi.Diem(hs.DiemBinhQuanThamKhao)</td>
                         <td class="text-center">
-                            <span class="@HienThi.CssXepLoai(hs.XepLoai)">@HienThi.TenXepLoai(hs.XepLoai)</span>
+                            <span class="@HienThi.CssXepLoai(hs.XepLoai, hs.DuSoMonXepLoai)">@HienThi.TenXepLoai(hs.XepLoai, hs.DuSoMonXepLoai)</span>
+                        </td>
+                        <td class="text-center">
+                            @if (duocNhapRenLuyen)
+                            {
+                                <select name="renLuyen[@hs.HocSinhId]" form="form-ren-luyen"
+                                        class="form-select form-select-sm khong-in" aria-label="Rèn luyện của @hs.HoTen">
+                                    <option value="">-- Chưa đánh giá --</option>
+                                    @foreach (var muc in cacMucRenLuyen)
+                                    {
+                                        <option value="@((int)muc)" selected="@(hs.XepLoaiRenLuyen == muc)">@HienThi.TenXepLoai(muc)</option>
+                                    }
+                                </select>
+                                <span class="chi-in">@HienThi.TenRenLuyen(hs.XepLoaiRenLuyen)</span>
+                            }
+                            else
+                            {
+                                <span class="@HienThi.CssRenLuyen(hs.XepLoaiRenLuyen)">@HienThi.TenRenLuyen(hs.XepLoaiRenLuyen)</span>
+                            }
                         </td>
                         <td class="text-end khong-in">
                             <a class="btn btn-sm btn-outline-primary"

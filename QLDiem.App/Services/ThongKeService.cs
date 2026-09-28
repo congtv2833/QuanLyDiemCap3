@@ -83,16 +83,21 @@ public class ThongKeService
         {
             var tinhToan = _ketQua.TinhKetQuaLop(lop.Id, namHocId, hocKy);
 
+            // Lớp chưa đủ môn tính điểm thì không đếm vào mức nào, tránh dồn hết sang "Chưa đạt".
+            var duSoMon = tinhToan.All(k => k.DuSoMonXepLoai);
+            var xepLoai = duSoMon ? tinhToan.Select(k => k.XepLoai).ToList() : new List<MucDanhGia>();
+
             ketQua.Add(new ThongKeLopVM
             {
                 LopId = lop.Id,
                 TenLop = lop.Ten,
                 Khoi = lop.Khoi,
                 SiSo = tinhToan.Count,
-                SoTot = tinhToan.Count(k => k.XepLoai == MucDanhGia.Tot),
-                SoKha = tinhToan.Count(k => k.XepLoai == MucDanhGia.Kha),
-                SoDat = tinhToan.Count(k => k.XepLoai == MucDanhGia.Dat),
-                SoChuaDat = tinhToan.Count(k => k.XepLoai == MucDanhGia.ChuaDat)
+                DuSoMonXepLoai = duSoMon,
+                SoTot = xepLoai.Count(x => x == MucDanhGia.Tot),
+                SoKha = xepLoai.Count(x => x == MucDanhGia.Kha),
+                SoDat = xepLoai.Count(x => x == MucDanhGia.Dat),
+                SoChuaDat = xepLoai.Count(x => x == MucDanhGia.ChuaDat)
             });
         }
 

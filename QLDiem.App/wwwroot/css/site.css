@@ -169,6 +169,7 @@ body {
 .xl-kha { background: #dbeafe; color: #1e40af; }
 .xl-dat { background: #fef9c3; color: #854d0e; }
 .xl-chua-dat { background: #fee2e2; color: #991b1b; }
+.xl-chua-xep-loai { background: #f1f5f9; color: #475569; }
 
 /* ----- Trang đăng nhập ----- */
 .trang-dang-nhap {
@@ -190,8 +191,11 @@ body {
 }
 
 /* ----- In ấn ----- */
+.chi-in { display: none; }
+
 @media print {
     .thanh-tren, .menu-ben, .khong-in { display: none !important; }
+    .chi-in { display: inline !important; }
     .vung-noi-dung { padding: 0; }
     .the { border: none; }
     body { background: #fff; }

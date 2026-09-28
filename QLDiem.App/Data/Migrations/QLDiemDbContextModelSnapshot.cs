@@ -470,10 +470,10 @@ namespace QLDiem.Data.Migrations
                     b.Property<int>("SoMonTinhDiem")
                         .HasColumnType("int");
 
-                    b.Property<int>("XepLoaiHocTap")
+                    b.Property<int?>("XepLoaiHocTap")
                         .HasColumnType("int");
 
-                    b.Property<int>("XepLoaiRenLuyen")
+                    b.Property<int?>("XepLoaiRenLuyen")
                         .HasColumnType("int");
 
                     b.HasKey("Id");

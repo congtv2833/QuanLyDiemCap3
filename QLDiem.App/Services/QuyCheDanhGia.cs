@@ -16,6 +16,12 @@ public static class QuyCheDanhGia
     /// <summary>Số môn tối thiểu phải đạt ngưỡng điểm khi xếp loại (Điều 9).</summary>
     public const int SoMonToiThieuDatNguong = 6;
 
+    /// <summary>
+    /// Lớp phải được phân công ít nhất 6 môn đánh giá bằng điểm số thì tiêu chí
+    /// "ít nhất 6 môn" của Điều 9 mới có nghĩa; ít hơn thì chưa đủ căn cứ để xếp loại.
+    /// </summary>
+    public static bool DuSoMonDeXepLoai(int soMonDiemSo) => soMonDiemSo >= SoMonToiThieuDatNguong;
+
     /// <summary>Hệ số của từng đầu điểm: ĐĐGtx = 1, ĐĐGgk = 2, ĐĐGck = 3 (Điều 9 khoản 1).</summary>
     public static int HeSo(LoaiDiem loaiDiem) => loaiDiem switch
     {
@@ -141,10 +147,11 @@ public static class QuyCheDanhGia
     /// Danh hiệu thi đua cuối năm theo Thông tư 22, Điều 15:
     /// - Học sinh Xuất sắc: rèn luyện Tốt, học tập Tốt và có ít nhất 06 môn ĐTBmcn >= 9,0.
     /// - Học sinh Giỏi: rèn luyện Tốt và học tập Tốt.
+    /// Chưa có kết quả rèn luyện (null) thì chưa đủ căn cứ nên không đạt danh hiệu.
     /// </summary>
     public static DanhHieu XetDanhHieu(
         MucDanhGia xepLoaiHocTap,
-        MucDanhGia xepLoaiRenLuyen,
+        MucDanhGia? xepLoaiRenLuyen,
         IEnumerable<decimal> dtbCacMonCaNam)
     {
         if (xepLoaiHocTap != MucDanhGia.Tot || xepLoaiRenLuyen != MucDanhGia.Tot)

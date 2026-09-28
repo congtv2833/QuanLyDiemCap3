@@ -20,6 +20,9 @@ public class KetQuaHocTapService
         public List<KetQuaNhanXet> KetQuaCacMonNhanXet { get; set; } = new();
         public bool DuDuLieu { get; set; }
 
+        /// <summary>Lớp có được phân công đủ môn tính điểm để xếp loại không.</summary>
+        public bool DuSoMonXepLoai { get; set; }
+
         public int SoMonTinhDiem => DiemTrungBinhCacMon.Count;
 
         public MucDanhGia XepLoai =>
@@ -100,17 +103,23 @@ public class KetQuaHocTapService
             ? m.DiemTrungBinhCaNam != null
             : m.NhanXetCaNam != null);
 
+        hocBa.SoMonDiemSo = monHocs.Count(m => m.LoaiDanhGia == LoaiDanhGia.DiemSo);
+        hocBa.DuSoMonXepLoai = QuyCheDanhGia.DuSoMonDeXepLoai(hocBa.SoMonDiemSo);
+
         var ketQuaCaNam = _db.KetQuaHocKys.AsNoTracking()
             .FirstOrDefault(k => k.HocSinhId == hocSinhId
                                  && k.NamHocId == namHocId
                                  && k.HocKy == HocKy.CaNam);
 
-        hocBa.XepLoaiRenLuyen = ketQuaCaNam?.XepLoaiRenLuyen ?? MucDanhGia.Dat;
+        hocBa.XepLoaiRenLuyen = ketQuaCaNam?.XepLoaiRenLuyen;
         hocBa.DanhHieu = QuyCheDanhGia.XetDanhHieu(
             hocBa.XepLoaiCaNam,
             hocBa.XepLoaiRenLuyen,
             hocBa.CacMon.Where(m => m.DiemTrungBinhCaNam != null)
                         .Select(m => m.DiemTrungBinhCaNam!.Value));
+        hocBa.DanhHieuChoRenLuyen = hocBa.DuSoMonXepLoai
+                                    && hocBa.XepLoaiCaNam == MucDanhGia.Tot
+                                    && hocBa.XepLoaiRenLuyen == null;
 
         return hocBa;
     }
@@ -152,6 +161,13 @@ public class KetQuaHocTapService
 
         var ketQua = TinhKetQuaLop(lopId, lop.NamHocId, hocKy);
 
+        var idHocSinh = ketQua.Select(k => k.HocSinh.Id).ToList();
+        var renLuyen = _db.KetQuaHocKys.AsNoTracking()
+            .Where(k => k.NamHocId == lop.NamHocId
+                        && k.HocKy == hocKy
+                        && idHocSinh.Contains(k.HocSinhId))
+            .ToDictionary(k => k.HocSinhId, k => k.XepLoaiRenLuyen);
+
         return ketQua
             .OrderByDescending(k => k.BinhQuanThamKhao ?? -1)
             .Select((k, i) => new XepHangHocSinhVM
@@ -162,6 +178,8 @@ public class KetQuaHocTapService
                 HoTen = k.HocSinh.HoTen,
                 TenLop = lop.Ten,
                 XepLoai = k.XepLoai,
+                DuSoMonXepLoai = k.DuSoMonXepLoai,
+                XepLoaiRenLuyen = renLuyen.GetValueOrDefault(k.HocSinh.Id),
                 SoMonTinhDiem = k.SoMonTinhDiem,
                 DiemBinhQuanThamKhao = k.BinhQuanThamKhao
             })
@@ -176,6 +194,12 @@ public class KetQuaHocTapService
 
         var ketQua = TinhKetQuaLop(lopId, lop.NamHocId, hocKy);
         if (ketQua.Count == 0) return KetQuaThaoTac.ThatBai("Lớp chưa có học sinh.");
+
+        // Chưa đủ môn thì mọi học sinh đều ra "Chưa đạt" - không ghi kết quả sai đó vào CSDL.
+        if (!ketQua[0].DuSoMonXepLoai)
+            return KetQuaThaoTac.ThatBai(
+                $"Lớp {lop.Ten} chưa được phân công đủ {QuyCheDanhGia.SoMonToiThieuDatNguong} môn " +
+                "đánh giá bằng điểm số nên chưa thể xếp loại học tập.");
 
         var idHocSinh = ketQua.Select(k => k.HocSinh.Id).ToList();
         var hienCo = _db.KetQuaHocKys
@@ -223,6 +247,64 @@ public class KetQuaHocTapService
         return KetQuaThaoTac.Ok(thongBao);
     }
 
+    /// <summary>
+    /// Ghi kết quả rèn luyện do GVCN đánh giá (Thông tư 22, Điều 8).
+    /// Giá trị null nghĩa là chưa đánh giá. Với cả năm, danh hiệu của bản đã chốt được xét lại.
+    /// </summary>
+    public KetQuaThaoTac LuuRenLuyen(int lopId, HocKy hocKy, IDictionary<int, MucDanhGia?> renLuyen)
+    {
+        var lop = _db.Lops.AsNoTracking().FirstOrDefault(l => l.Id == lopId);
+        if (lop == null) return KetQuaThaoTac.ThatBai("Không tìm thấy lớp.");
+
+        if (renLuyen.Values.Any(m => m != null && !Enum.IsDefined(m.Value)))
+            return KetQuaThaoTac.ThatBai("Kết quả rèn luyện không hợp lệ.");
+
+        // Chỉ nhận học sinh đang học trong lớp, bỏ qua id lạ gửi lên từ form.
+        var idHocSinh = _db.HocSinhs.AsNoTracking()
+            .Where(h => h.LopId == lopId && h.DangHoc)
+            .Select(h => h.Id)
+            .ToList()
+            .Where(id => renLuyen.ContainsKey(id))
+            .ToList();
+
+        var hienCo = _db.KetQuaHocKys
+            .Where(k => k.NamHocId == lop.NamHocId
+                        && k.HocKy == hocKy
+                        && idHocSinh.Contains(k.HocSinhId))
+            .ToList();
+
+        var diemCaNam = hocKy == HocKy.CaNam
+            ? TinhKetQuaLop(lopId, lop.NamHocId, HocKy.CaNam)
+                .ToDictionary(k => k.HocSinh.Id, k => k.DiemTrungBinhCacMon)
+            : null;
+
+        foreach (var id in idHocSinh)
+        {
+            var ban = hienCo.FirstOrDefault(x => x.HocSinhId == id);
+            if (ban == null)
+            {
+                // Chưa đánh giá và chưa có bản ghi thì không cần tạo.
+                if (renLuyen[id] == null) continue;
+
+                ban = new KetQuaHocKy { HocSinhId = id, NamHocId = lop.NamHocId, HocKy = hocKy };
+                _db.KetQuaHocKys.Add(ban);
+            }
+
+            ban.XepLoaiRenLuyen = renLuyen[id];
+
+            // Danh hiệu lưu kèm bản đã chốt phải theo kịp kết quả rèn luyện mới.
+            if (diemCaNam != null && ban.XepLoaiHocTap is { } hocTap)
+                ban.DanhHieu = QuyCheDanhGia.XetDanhHieu(hocTap, ban.XepLoaiRenLuyen, diemCaNam[id]);
+        }
+
+        _db.SaveChanges();
+
+        int soDaDanhGia = idHocSinh.Count(id => renLuyen[id] != null);
+        return KetQuaThaoTac.Ok(
+            $"Đã lưu kết quả rèn luyện {QuyCheDanhGia.TenHocKy(hocKy)} lớp {lop.Ten}: " +
+            $"{soDaDanhGia}/{idHocSinh.Count} học sinh đã được đánh giá.");
+    }
+
     /// <summary>Tính kết quả học tập của toàn bộ học sinh trong một lớp, cho một học kỳ.</summary>
     public List<KetQuaTinhToan> TinhKetQuaLop(int lopId, int namHocId, HocKy hocKy)
     {
@@ -235,6 +317,7 @@ public class KetQuaHocTapService
         var monHocs = LayMonHocCuaLop(lopId, namHocId);
         var monDiemSo = monHocs.Where(m => m.LoaiDanhGia == LoaiDanhGia.DiemSo).ToList();
         var monNhanXet = monHocs.Where(m => m.LoaiDanhGia == LoaiDanhGia.NhanXet).ToList();
+        var duSoMonXepLoai = QuyCheDanhGia.DuSoMonDeXepLoai(monDiemSo.Count);
 
         var idHocSinh = hocSinhs.Select(h => h.Id).ToList();
 
@@ -253,7 +336,12 @@ public class KetQuaHocTapService
             var diemCuaHs = diems.Where(d => d.HocSinhId == hs.Id).ToList();
             var nxCuaHs = nhanXets.Where(n => n.HocSinhId == hs.Id).ToList();
 
-            var mucTinh = new KetQuaTinhToan { HocSinh = hs, DuDuLieu = true };
+            var mucTinh = new KetQuaTinhToan
+            {
+                HocSinh = hs,
+                DuDuLieu = true,
+                DuSoMonXepLoai = duSoMonXepLoai
+            };
 
             foreach (var mon in monDiemSo)
             {
