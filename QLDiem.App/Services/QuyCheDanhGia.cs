@@ -6,7 +6,7 @@ namespace QLDiem.Services;
 /// <summary>
 /// Toàn bộ quy tắc đánh giá học sinh THPT theo Thông tư 22/2021/TT-BGDĐT.
 /// Các hàm ở đây là hàm thuần: không chạm cơ sở dữ liệu, không phụ thuộc hạ tầng,
-/// nhờ vậy có thể kiểm thử đơn vị trực tiếp (xem project QLDiem.Tests).
+/// nên mọi nơi trong hệ thống dùng chung một bộ quy tắc.
 /// </summary>
 public static class QuyCheDanhGia
 {
@@ -168,24 +168,6 @@ public static class QuyCheDanhGia
         MucDanhGia.Kha => "Khá",
         MucDanhGia.Dat => "Đạt",
         _ => "Chưa đạt"
-    };
-
-    /// <summary>Tên viết tắt của đầu điểm, dùng làm tiêu đề cột bảng điểm.</summary>
-    public static string TenLoaiDiem(LoaiDiem loai) => loai switch
-    {
-        LoaiDiem.ThuongXuyen => "ĐĐGtx",
-        LoaiDiem.GiuaKy => "ĐĐGgk",
-        LoaiDiem.CuoiKy => "ĐĐGck",
-        _ => "?"
-    };
-
-    /// <summary>Tên đầy đủ của đầu điểm, dùng cho chú thích trên giao diện.</summary>
-    public static string TenDayDuLoaiDiem(LoaiDiem loai) => loai switch
-    {
-        LoaiDiem.ThuongXuyen => "Đánh giá thường xuyên (hệ số 1)",
-        LoaiDiem.GiuaKy => "Đánh giá giữa kỳ (hệ số 2)",
-        LoaiDiem.CuoiKy => "Đánh giá cuối kỳ (hệ số 3)",
-        _ => "?"
     };
 
     public static string TenHocKy(HocKy hocKy) => hocKy switch

@@ -45,11 +45,6 @@ public class ThongKeService
             SoLop = idLop.Count,
             SoHocSinh = _db.HocSinhs.Count(h => idLop.Contains(h.LopId) && h.DangHoc),
             SoGiaoVien = _db.GiaoViens.Count(g => g.DangCongTac),
-            SoMonHoc = giaoVienId == null
-                ? _db.MonHocs.Count()
-                : _db.PhanCongGiangDays
-                    .Where(p => p.GiaoVienId == giaoVienId && p.NamHocId == namHoc.Id)
-                    .Select(p => p.MonHocId).Distinct().Count(),
             SoDauDiemDaNhap = _db.Diems.Count(d => d.NamHocId == namHoc.Id
                                                    && idLop.Contains(d.HocSinh.LopId)),
             ThongKeTheoLop = ThongKeTheoLop(namHoc.Id, hocKy, giaoVienId: giaoVienId)

@@ -257,7 +257,6 @@ public class TongQuanVM
     public int SoHocSinh { get; set; }
     public int SoGiaoVien { get; set; }
     public int SoLop { get; set; }
-    public int SoMonHoc { get; set; }
     public int SoDauDiemDaNhap { get; set; }
     public List<ThongKeLopVM> ThongKeTheoLop { get; set; } = new();
 }

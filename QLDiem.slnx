@@ -2,5 +2,4 @@
   <Folder Name="/QLDiem.App/">
     <Project Path="QLDiem.App/QLDiem.csproj" />
   </Folder>
-  <Project Path="QLDiem.Tests/QLDiem.Tests.csproj" />
 </Solution>

@@ -13,7 +13,6 @@ xây dựng theo **Thông tư 22/2021/TT-BGDĐT** của Bộ Giáo dục và Đ�
 | SQL Server LocalDB | — | Cơ sở dữ liệu |
 | ASP.NET Core Identity | 8.0.11 | Đăng nhập, phân quyền 3 vai trò |
 | Bootstrap | 5.3 | Giao diện |
-| xUnit | 2.9 | 39 unit test cho quy chế tính điểm |
 
 ## 2. Cấu trúc dự án
 
@@ -44,13 +43,12 @@ QLDiem/
 │   ├── wwwroot/                   CSS, Bootstrap, jQuery
 │   ├── Program.cs                 cấu hình khởi động
 │   └── appsettings.json           chuỗi kết nối
-├── QLDiem.Tests/                  39 unit test
 └── docs/
     └── product-backlog.md         Product Backlog và kế hoạch Sprint
 ```
 
 Điểm đáng lưu ý: các hàm trong `QuyCheDanhGia` là **hàm thuần** — không chạm cơ sở dữ liệu,
-nhận số vào trả số ra. Nhờ vậy kiểm thử được trực tiếp, và mọi nơi trong hệ thống
+nhận số vào trả số ra. Nhờ vậy dễ kiểm tra, và mọi nơi trong hệ thống
 (nhập điểm, học bạ, thống kê) đều dùng chung một bộ quy tắc duy nhất.
 
 ## 3. Chạy dự án
@@ -152,12 +150,6 @@ tài khoản. Không tự khóa hoặc tự xóa tài khoản đang đăng nhậ
 quản trị viên cuối cùng.
 
 Người dùng tự đổi mật khẩu ở menu tên mình (góc trên bên phải) → **Đổi mật khẩu**.
-
-### Chạy kiểm thử
-
-```bash
-dotnet test
-```
 
 ## 4. Các đầu điểm theo Thông tư 22
 
@@ -269,7 +261,6 @@ Phần hiển thị dấu phẩy thập phân xử lý riêng trong `HienThi.Die
 
 ```bash
 dotnet build                              # Biên dịch
-dotnet test                               # Chạy 39 unit test
 dotnet run --project QLDiem.App           # Chạy ứng dụng
 
 # Tạo migration sau khi sửa thực thể

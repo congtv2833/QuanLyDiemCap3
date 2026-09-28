@@ -13,7 +13,6 @@ public class NguoiDungClaimsFactory : UserClaimsPrincipalFactory<ApplicationUser
 {
     public const string ClaimGiaoVienId = "GiaoVienId";
     public const string ClaimHocSinhId = "HocSinhId";
-    public const string ClaimHoTen = "HoTen";
 
     public NguoiDungClaimsFactory(
         UserManager<ApplicationUser> userManager,
@@ -31,9 +30,6 @@ public class NguoiDungClaimsFactory : UserClaimsPrincipalFactory<ApplicationUser
         if (user.HocSinhId is not null)
             identity.AddClaim(new Claim(ClaimHocSinhId, user.HocSinhId.Value.ToString()));
 
-        if (!string.IsNullOrWhiteSpace(user.HoTen))
-            identity.AddClaim(new Claim(ClaimHoTen, user.HoTen));
-
         return identity;
     }
 }
@@ -48,11 +44,6 @@ public static class NguoiDungExtensions
     /// <summary>Id hồ sơ học sinh của người đang đăng nhập; null nếu không phải học sinh.</summary>
     public static int? LayHocSinhId(this ClaimsPrincipal user) =>
         DocSo(user, NguoiDungClaimsFactory.ClaimHocSinhId);
-
-    public static string LayHoTen(this ClaimsPrincipal user) =>
-        user.FindFirst(NguoiDungClaimsFactory.ClaimHoTen)?.Value
-        ?? user.Identity?.Name
-        ?? string.Empty;
 
     private static int? DocSo(ClaimsPrincipal user, string tenClaim)
     {
