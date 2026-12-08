@@ -1,0 +1,35 @@
+@model List<CotDiem>
+@* Biểu đồ thanh ngang một chuỗi trên thang điểm 0 - 10, giá trị in ở đầu thanh. *@
+
+<figure class="bd" role="group" aria-label="Điểm trung bình theo môn, thang điểm 10">
+    <div class="bd-luoi">
+        @foreach (var c in Model)
+        {
+            var phanTram = (double)c.GiaTri * 10;
+            <div class="bd-nhan" title="@c.Nhan">@c.Nhan</div>
+
+            @if (c.GhiChu is not null)
+            {
+                <div class="bd-ghi-chu">@c.GhiChu</div>
+            }
+            else
+            {
+                <div class="bd-ray">
+                    <div class="bd-cot" tabindex="0" style="width: @BieuDo.So(phanTram)%"
+                         data-tieu-de="@c.Nhan" data-noi-dung="Điểm trung bình: @HienThi.Diem(c.GiaTri)"
+                         aria-label="@c.Nhan: @HienThi.Diem(c.GiaTri)"></div>
+                    <span class="bd-gia-tri @(phanTram > 88 ? "ben-trong" : "")"
+                          style="left: @BieuDo.So(phanTram)%">@HienThi.Diem(c.GiaTri)</span>
+                </div>
+            }
+        }
+
+        <div></div>
+        <div class="bd-truc" aria-hidden="true">
+            @for (var moc = 0; moc <= 10; moc += 2)
+            {
+                <span style="left: @(moc * 10)%">@moc</span>
+            }
+        </div>
+    </div>
+</figure>

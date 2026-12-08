@@ -45,6 +45,23 @@
 }
 else
 {
+    <div class="row g-3 mb-3">
+        <div class="col-xl-5">
+            <div class="the h-100">
+                <h2 class="h6 mb-1">Điểm trung bình theo môn</h2>
+                <div class="text-muted small mb-3">Trung bình ĐTBm của các học sinh có điểm, thang điểm 10</div>
+                <partial name="_BieuDoCotDiem" model="BieuDo.DiemTrungBinhTheoMon(Model.TheoMon)" />
+            </div>
+        </div>
+        <div class="col-xl-7">
+            <div class="the h-100">
+                <h2 class="h6 mb-1">Phổ điểm theo môn</h2>
+                <div class="text-muted small mb-3">Tỷ lệ học sinh trong từng khoảng ĐTBm; cột phải là tỷ lệ từ 5,0 trở lên</div>
+                <partial name="_BieuDoXepChong" model="BieuDo.PhoDiemTheoMon(Model.TheoMon)" />
+            </div>
+        </div>
+    </div>
+
     <div class="the">
         <div class="table-responsive">
             <table class="table table-sm align-middle mb-0">

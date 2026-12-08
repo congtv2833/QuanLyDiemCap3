@@ -4,36 +4,69 @@
 }
 
 <div class="trang-dang-nhap">
-    <div class="hop-dang-nhap">
-        <div class="text-center mb-4">
-            <h1 class="h4 fw-bold mb-1">Quản lý điểm học sinh</h1>
-            <p class="text-muted small mb-0">Trường THPT &ndash; theo Thông tư 22/2021/TT-BGDĐT</p>
+    <section class="dang-nhap-gioi-thieu">
+        <div class="d-flex align-items-center gap-2 fw-semibold">
+            <span class="logo">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </span>
+            Quản lý điểm THPT
         </div>
 
-        <form asp-action="Login" method="post">
-            <input type="hidden" asp-for="ReturnUrl" />
-            <div asp-validation-summary="All" class="alert alert-danger py-2 small"></div>
+        <div>
+            <h2>Sổ điểm điện tử cho nhà trường</h2>
+            <p class="mt-3 mb-0">Nhập điểm, tổng kết và xếp loại học sinh theo Thông tư 22/2021/TT-BGDĐT.</p>
 
-            <div class="mb-3">
-                <label asp-for="TenDangNhap" class="form-label"></label>
-                <input asp-for="TenDangNhap" class="form-control" autofocus autocomplete="username" />
-                <span asp-validation-for="TenDangNhap" class="text-danger small"></span>
+            <ul class="danh-sach-tinh-nang">
+                <li>
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                    Nhập điểm thường xuyên, giữa kỳ, cuối kỳ
+                </li>
+                <li>
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-4"/><path d="M12 16V8"/><path d="M17 16v-7"/></svg>
+                    Thống kê xếp loại và phổ điểm bằng biểu đồ
+                </li>
+                <li>
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
+                    Học sinh tra cứu kết quả học tập trực tuyến
+                </li>
+            </ul>
+        </div>
+
+        <div class="small" style="color: #a5bcf7;">&copy; @DateTime.Now.Year Trường THPT</div>
+    </section>
+
+    <section class="dang-nhap-form">
+        <div class="hop-dang-nhap">
+            <div class="mb-4">
+                <h1 class="mb-1">Đăng nhập</h1>
+                <p class="text-muted small mb-0">Dùng tài khoản nhà trường cấp để tiếp tục.</p>
             </div>
 
-            <div class="mb-3">
-                <label asp-for="MatKhau" class="form-label"></label>
-                <input asp-for="MatKhau" class="form-control" autocomplete="current-password" />
-                <span asp-validation-for="MatKhau" class="text-danger small"></span>
-            </div>
+            <form asp-action="Login" method="post">
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div asp-validation-summary="All" class="alert alert-danger py-2 small"></div>
 
-            <div class="form-check mb-3">
-                <input asp-for="GhiNho" class="form-check-input" />
-                <label asp-for="GhiNho" class="form-check-label"></label>
-            </div>
+                <div class="mb-3">
+                    <label asp-for="TenDangNhap" class="form-label"></label>
+                    <input asp-for="TenDangNhap" class="form-control" autofocus autocomplete="username" />
+                    <span asp-validation-for="TenDangNhap" class="text-danger small"></span>
+                </div>
 
-            <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>
-        </form>
-    </div>
+                <div class="mb-3">
+                    <label asp-for="MatKhau" class="form-label"></label>
+                    <input asp-for="MatKhau" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="MatKhau" class="text-danger small"></span>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input asp-for="GhiNho" class="form-check-input" />
+                    <label asp-for="GhiNho" class="form-check-label"></label>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>
+            </form>
+        </div>
+    </section>
 </div>
 
 @section Scripts {

@@ -16,20 +16,27 @@ public class NamHocController : Controller
     public IActionResult Index() =>
         View(_db.NamHocs.AsNoTracking().OrderByDescending(n => n.Ten).ToList());
 
-    public IActionResult Create() => View("Form", new NamHoc
+    public IActionResult Create()
     {
-        NgayBatDau = new DateOnly(DateTime.Today.Year, 9, 5),
-        NgayKetThuc = new DateOnly(DateTime.Today.Year + 1, 5, 31)
-    });
+        var nam = DateTime.Today.Year;
+        return HienForm(new NamHoc
+        {
+            Ten = $"{nam}-{nam + 1}",
+            NgayBatDau = new DateOnly(nam, 9, 5),
+            NgayKetThuc = new DateOnly(nam + 1, 5, 31)
+        }, nam, nam + 1);
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Create([Bind("Ten,NgayBatDau,NgayKetThuc,DangHoatDong")] NamHoc model)
+    public IActionResult Create([Bind("NgayBatDau,NgayKetThuc,DangHoatDong")] NamHoc model, int tuNam, int denNam)
     {
+        GanTenTheoNam(model, tuNam, denNam);
+
         if (_db.NamHocs.Any(n => n.Ten == model.Ten))
             ModelState.AddModelError(nameof(NamHoc.Ten), "Năm học này đã tồn tại.");
 
-        if (!ModelState.IsValid) return View("Form", model);
+        if (!ModelState.IsValid) return HienForm(model, tuNam, denNam);
 
         if (model.DangHoatDong) TatCacNamHocKhac(0);
 
@@ -42,19 +49,24 @@ public class NamHocController : Controller
     public IActionResult Edit(int id)
     {
         var nam = _db.NamHocs.Find(id);
-        return nam == null ? NotFound() : View("Form", nam);
+        if (nam == null) return NotFound();
+
+        var (tuNam, denNam) = TachNam(nam);
+        return HienForm(nam, tuNam, denNam);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Edit(int id, [Bind("Id,Ten,NgayBatDau,NgayKetThuc,DangHoatDong")] NamHoc model)
+    public IActionResult Edit(int id, [Bind("Id,NgayBatDau,NgayKetThuc,DangHoatDong")] NamHoc model, int tuNam, int denNam)
     {
         if (id != model.Id) return BadRequest();
+
+        GanTenTheoNam(model, tuNam, denNam);
 
         if (_db.NamHocs.Any(n => n.Ten == model.Ten && n.Id != id))
             ModelState.AddModelError(nameof(NamHoc.Ten), "Năm học này đã tồn tại.");
 
-        if (!ModelState.IsValid) return View("Form", model);
+        if (!ModelState.IsValid) return HienForm(model, tuNam, denNam);
 
         if (model.DangHoatDong) TatCacNamHocKhac(id);
 
@@ -81,6 +93,52 @@ public class NamHocController : Controller
         _db.SaveChanges();
         TempData["ThanhCong"] = "Đã xóa năm học.";
         return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>
+    /// Tên năm học luôn ghép từ hai năm đã chọn (ví dụ 2026-2027), không lấy chuỗi gửi lên từ form.
+    /// Năm kết thúc phải liền sau năm bắt đầu và hai ngày phải rơi đúng vào hai năm đó.
+    /// </summary>
+    private void GanTenTheoNam(NamHoc model, int tuNam, int denNam)
+    {
+        // Lỗi "chưa nhập tên" sinh ra lúc bind là thừa, vì tên không còn nhập tay.
+        ModelState.Remove(nameof(NamHoc.Ten));
+
+        if (tuNam < 2000 || tuNam > 2100)
+        {
+            ModelState.AddModelError(nameof(NamHoc.Ten), "Vui lòng chọn năm bắt đầu.");
+            return;
+        }
+
+        if (denNam != tuNam + 1)
+        {
+            ModelState.AddModelError(nameof(NamHoc.Ten), $"Năm học bắt đầu từ {tuNam} thì phải kết thúc năm {tuNam + 1}.");
+            return;
+        }
+
+        model.Ten = $"{tuNam}-{denNam}";
+
+        if (model.NgayBatDau != default && model.NgayBatDau.Year != tuNam)
+            ModelState.AddModelError(nameof(NamHoc.NgayBatDau), $"Ngày bắt đầu phải thuộc năm {tuNam}.");
+        if (model.NgayKetThuc != default && model.NgayKetThuc.Year != denNam)
+            ModelState.AddModelError(nameof(NamHoc.NgayKetThuc), $"Ngày kết thúc phải thuộc năm {denNam}.");
+    }
+
+    /// <summary>Lấy hai năm từ tên dạng "2025-2026"; tên lạ thì suy ra từ ngày bắt đầu.</summary>
+    private static (int TuNam, int DenNam) TachNam(NamHoc nam)
+    {
+        var phan = nam.Ten.Split('-');
+        if (phan.Length == 2 && int.TryParse(phan[0], out var tu) && int.TryParse(phan[1], out var den))
+            return (tu, den);
+
+        return (nam.NgayBatDau.Year, nam.NgayBatDau.Year + 1);
+    }
+
+    private ViewResult HienForm(NamHoc model, int tuNam, int denNam)
+    {
+        ViewBag.TuNam = tuNam;
+        ViewBag.DenNam = denNam;
+        return View("Form", model);
     }
 
     /// <summary>Chỉ một năm học được đánh dấu đang hoạt động tại một thời điểm.</summary>

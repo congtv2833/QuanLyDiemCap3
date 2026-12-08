@@ -1,0 +1,31 @@
+@model HangBieuDo
+@* Thanh phân đoạn: một tổng thể chia thành các phần, tỷ lệ in ngay trong từng khối
+   (khối quá hẹp thì JS ẩn số đi, số liệu vẫn có ở chú giải và tooltip). *@
+
+@if (Model.Tong == 0)
+{
+    <p class="text-muted small mb-0">Chưa có lớp nào đủ điều kiện xếp loại.</p>
+}
+else
+{
+    <div class="bd-tong-hop" role="img"
+         aria-label="@string.Join(", ", Model.Doan.Select(d => $"{d.Chuoi.Ten} {d.SoLuong} học sinh ({BieuDo.PhanTram(d.TyLe)})"))">
+        @foreach (var d in Model.Doan)
+        {
+            <div class="bd-khoi @(d.Chuoi.ChuToi ? "chu-toi" : "")" style="flex-grow: @d.SoLuong; background: @d.Chuoi.Mau"
+                 data-tieu-de="@d.Chuoi.Ten" data-noi-dung="@d.SoLuong/@Model.Tong học sinh · @BieuDo.PhanTram(d.TyLe)">
+                <span>@BieuDo.PhanTram(d.TyLe)</span>
+            </div>
+        }
+    </div>
+
+    <ul class="bd-chu-giai mt-2 mb-0">
+        @foreach (var d in Model.Doan)
+        {
+            <li>
+                <span class="bd-o-mau" style="background: @d.Chuoi.Mau"></span>@d.Chuoi.Ten
+                <span class="text-muted">&middot; @d.SoLuong HS</span>
+            </li>
+        }
+    </ul>
+}

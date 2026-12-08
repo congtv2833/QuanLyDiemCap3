@@ -1,4 +1,5 @@
 @model TongQuanVM
+@using Microsoft.AspNetCore.Html
 @{
     ViewData["Title"] = "Trang chủ";
     var hocKy = (HocKy)ViewBag.HocKy;
@@ -18,37 +19,47 @@
     </form>
 </div>
 
+@{
+    IHtmlContent Icon(string net) => new HtmlString(
+        $"<svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\">{net}</svg>");
+
+    var oSoLieu = new (string Nhan, string So, string Net)[]
+    {
+        ("Học sinh", Model.SoHocSinh.ToString("N0"),
+            "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>"),
+        ("Lớp học", Model.SoLop.ToString("N0"),
+            "<path d=\"M3 21h18\"/><path d=\"M5 21V8l7-5 7 5v13\"/><path d=\"M9 21v-5h6v5\"/><path d=\"M10 10h4\"/>"),
+        ("Giáo viên", Model.SoGiaoVien.ToString("N0"),
+            "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1\"/>"),
+        ("Đầu điểm đã nhập", Model.SoDauDiemDaNhap.ToString("N0"),
+            "<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z\"/>")
+    };
+}
+
 <div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3">
-        <div class="the-so-lieu">
-            <div class="nhan">Học sinh</div>
-            <div class="so">@Model.SoHocSinh</div>
+    @foreach (var o in oSoLieu)
+    {
+        <div class="col-6 col-lg-3">
+            <div class="the-so-lieu">
+                <span class="bieu-tuong">@Icon(o.Net)</span>
+                <div class="nhan">@o.Nhan</div>
+                <div class="so">@o.So</div>
+            </div>
         </div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="the-so-lieu">
-            <div class="nhan">Lớp học</div>
-            <div class="so">@Model.SoLop</div>
-        </div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="the-so-lieu">
-            <div class="nhan">Giáo viên</div>
-            <div class="so">@Model.SoGiaoVien</div>
-        </div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="the-so-lieu">
-            <div class="nhan">Đầu điểm đã nhập</div>
-            <div class="so">@Model.SoDauDiemDaNhap.ToString("N0")</div>
-        </div>
-    </div>
+    }
 </div>
 
 <div class="row g-3">
     <div class="col-lg-8">
         <div class="the h-100">
-            <h2 class="h6 fw-semibold mb-3">Xếp loại học tập theo lớp</h2>
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                    <h2 class="h6 mb-1">Xếp loại học tập</h2>
+                    <div class="text-muted small">@ViewBag.PhamVi &middot; bấm tên lớp để xem bảng tổng kết</div>
+                </div>
+                <a class="btn btn-sm btn-outline-secondary flex-shrink-0" asp-controller="ThongKe" asp-action="Index"
+                   asp-route-hocKy="@((int)hocKy)">Xem bảng chi tiết</a>
+            </div>
 
             @if (Model.ThongKeTheoLop.Count == 0)
             {
@@ -56,54 +67,18 @@
             }
             else
             {
-                <div class="table-responsive">
-                    <table class="table table-sm align-middle mb-0">
-                        <thead>
-                        <tr>
-                            <th>Lớp</th>
-                            <th class="text-center">Sĩ số</th>
-                            <th class="text-center">Tốt</th>
-                            <th class="text-center">Khá</th>
-                            <th class="text-center">Đạt</th>
-                            <th class="text-center">Chưa đạt</th>
-                            <th style="width: 180px;">Từ Đạt trở lên</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        @foreach (var lop in Model.ThongKeTheoLop)
-                        {
-                            <tr>
-                                <td>
-                                    <a asp-controller="ThongKe" asp-action="TongKetLop"
-                                       asp-route-lopId="@lop.LopId" asp-route-hocKy="@((int)hocKy)">@lop.TenLop</a>
-                                </td>
-                                <td class="text-center">@lop.SiSo</td>
-                                @if (!lop.DuSoMonXepLoai)
-                                {
-                                    <td colspan="5" class="text-center text-muted small">
-                                        Chưa xếp loại &ndash; chưa phân công đủ @QuyCheDanhGia.SoMonToiThieuDatNguong môn tính điểm
-                                    </td>
-                                }
-                                else
-                                {
-                                    <td class="text-center">@lop.SoTot</td>
-                                    <td class="text-center">@lop.SoKha</td>
-                                    <td class="text-center">@lop.SoDat</td>
-                                    <td class="text-center">@lop.SoChuaDat</td>
-                                    <td>
-                                        <div class="progress" style="height: 16px;">
-                                            <div class="progress-bar @HienThi.MauTyLe(lop.TyLeTuDatTroLen)"
-                                                 style="width: @lop.TyLeTuDatTroLen.ToString(System.Globalization.CultureInfo.InvariantCulture)%">
-                                                @lop.TyLeTuDatTroLen%
-                                            </div>
-                                        </div>
-                                    </td>
-                                }
-                            </tr>
-                        }
-                        </tbody>
-                    </table>
+                var bieuDo = BieuDo.XepLoaiTheoLop(Model.ThongKeTheoLop);
+                bieuDo.AnChuGiai = true; // thanh tổng hợp phía trên đã có chú giải cùng màu
+                for (var i = 0; i < Model.ThongKeTheoLop.Count; i++)
+                {
+                    bieuDo.Hang[i].DuongDan = Url.Action("TongKetLop", "ThongKe",
+                        new { lopId = Model.ThongKeTheoLop[i].LopId, hocKy = (int)hocKy });
+                }
+
+                <div class="mb-4">
+                    <partial name="_ThanhTongHop" model="BieuDo.TongXepLoai(Model.ThongKeTheoLop)" />
                 </div>
+                <partial name="_BieuDoXepChong" model="bieuDo" />
             }
         </div>
     </div>

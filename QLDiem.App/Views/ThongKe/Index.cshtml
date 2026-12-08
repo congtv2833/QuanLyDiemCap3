@@ -50,22 +50,45 @@ else
     var dat = tong.Sum(t => t.SoDat);
     var chuaDat = tong.Sum(t => t.SoChuaDat);
 
+    var cacMuc = new[] { (BieuDo.Tot, tot), (BieuDo.Kha, kha), (BieuDo.Dat, dat), (BieuDo.ChuaDat, chuaDat) };
+
     <div class="row g-3 mb-3">
-        <div class="col-6 col-lg-3">
-            <div class="the-so-lieu"><div class="nhan">Tốt</div><div class="so">@tot</div>
-                <div class="small text-muted">@(siSoXepLoai == 0 ? 0 : Math.Round(tot * 100.0 / siSoXepLoai, 1))% tổng số</div></div>
+        @foreach (var (muc, so) in cacMuc)
+        {
+            <div class="col-6 col-lg-3">
+                <div class="the-so-lieu">
+                    <div class="nhan d-flex align-items-center gap-2">
+                        <span class="bd-o-mau" style="background: @muc.Mau"></span>@muc.Ten
+                    </div>
+                    <div class="so">@so</div>
+                    <div class="small text-muted">
+                        @BieuDo.PhanTram(siSoXepLoai == 0 ? 0 : Math.Round(so * 100.0 / siSoXepLoai, 1)) số học sinh đã xếp loại
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    var bieuDo = BieuDo.XepLoaiTheoLop(tong);
+    for (var i = 0; i < tong.Count; i++)
+    {
+        bieuDo.Hang[i].DuongDan = Url.Action("TongKetLop", new { lopId = tong[i].LopId, hocKy = (int)Model.HocKy });
+    }
+
+    <div class="row g-3 mb-3">
+        <div class="col-12">
+            <div class="the">
+                <h2 class="h6 mb-1">Cơ cấu xếp loại toàn bộ</h2>
+                <div class="text-muted small mb-3">Tính trên @siSoXepLoai học sinh thuộc các lớp đã đủ môn để xếp loại</div>
+                <partial name="_ThanhTongHop" model="BieuDo.TongXepLoai(tong)" />
+            </div>
         </div>
-        <div class="col-6 col-lg-3">
-            <div class="the-so-lieu"><div class="nhan">Khá</div><div class="so">@kha</div>
-                <div class="small text-muted">@(siSoXepLoai == 0 ? 0 : Math.Round(kha * 100.0 / siSoXepLoai, 1))% tổng số</div></div>
-        </div>
-        <div class="col-6 col-lg-3">
-            <div class="the-so-lieu"><div class="nhan">Đạt</div><div class="so">@dat</div>
-                <div class="small text-muted">@(siSoXepLoai == 0 ? 0 : Math.Round(dat * 100.0 / siSoXepLoai, 1))% tổng số</div></div>
-        </div>
-        <div class="col-6 col-lg-3">
-            <div class="the-so-lieu"><div class="nhan">Chưa đạt</div><div class="so">@chuaDat</div>
-                <div class="small text-muted">@(siSoXepLoai == 0 ? 0 : Math.Round(chuaDat * 100.0 / siSoXepLoai, 1))% tổng số</div></div>
+        <div class="col-12">
+            <div class="the">
+                <h2 class="h6 mb-1">Tỷ lệ xếp loại theo lớp</h2>
+                <div class="text-muted small mb-3">Rê chuột vào từng đoạn để xem số học sinh; bấm tên lớp để mở bảng tổng kết</div>
+                <partial name="_BieuDoXepChong" model="bieuDo" />
+            </div>
         </div>
     </div>
 

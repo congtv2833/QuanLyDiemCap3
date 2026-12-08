@@ -1,0 +1,64 @@
+@model BieuDoXepChongVM
+@* Biểu đồ thanh ngang chồng 100%: mỗi hàng là một lớp/môn, mỗi đoạn là một mức.
+   Rê chuột hoặc Tab vào từng đoạn để xem số lượng (xem wwwroot/js/bieu-do.js). *@
+
+<figure class="bd" role="group" aria-label="@Model.MoTa">
+    <ul class="bd-chu-giai @(Model.AnChuGiai ? "visually-hidden" : "")">
+        @foreach (var c in Model.ChuoiDuLieu)
+        {
+            <li><span class="bd-o-mau" style="background: @c.Mau"></span>@c.Ten</li>
+        }
+    </ul>
+
+    <div class="bd-luoi @(Model.TieuDeCotCuoi is null ? "" : "co-cot-cuoi")">
+        @if (Model.TieuDeCotCuoi is not null)
+        {
+            <div></div><div></div>
+            <div class="bd-tieu-de-cot">@Model.TieuDeCotCuoi</div>
+        }
+
+        @foreach (var h in Model.Hang)
+        {
+            <div class="bd-nhan" title="@h.Nhan">
+                @if (h.DuongDan is not null)
+                {
+                    <a href="@h.DuongDan">@h.Nhan</a>
+                }
+                else
+                {
+                    @h.Nhan
+                }
+            </div>
+
+            @if (h.GhiChu is not null)
+            {
+                <div class="bd-ghi-chu">@h.GhiChu</div>
+            }
+            else
+            {
+                <div class="bd-thanh">
+                    @foreach (var d in h.Doan)
+                    {
+                        <div class="bd-doan" tabindex="0" style="flex-grow: @d.SoLuong; background: @d.Chuoi.Mau"
+                             data-tieu-de="@h.Nhan · @d.Chuoi.Ten"
+                             data-noi-dung="@d.SoLuong/@h.Tong @Model.DonVi · @BieuDo.PhanTram(d.TyLe)"
+                             aria-label="@h.Nhan, @d.Chuoi.Ten: @d.SoLuong @Model.DonVi, @BieuDo.PhanTram(d.TyLe)"></div>
+                    }
+                </div>
+            }
+
+            @if (Model.TieuDeCotCuoi is not null)
+            {
+                <div class="bd-so-cuoi">@(h.GhiChu is null ? h.NhanCuoi : "")</div>
+            }
+        }
+
+        <div></div>
+        <div class="bd-truc" aria-hidden="true">
+            @foreach (var moc in new[] { 0, 25, 50, 75, 100 })
+            {
+                <span style="left: @moc%">@moc%</span>
+            }
+        </div>
+    </div>
+</figure>

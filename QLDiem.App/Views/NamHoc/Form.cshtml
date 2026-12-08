@@ -2,6 +2,14 @@
 @{
     var laThem = Model.Id == 0;
     ViewData["Title"] = laThem ? "Thêm năm học" : "Sửa năm học";
+
+    var tuNam = (int)ViewBag.TuNam;
+    var denNam = (int)ViewBag.DenNam;
+
+    // Cho chọn trong khoảng 5 năm trước và sau năm hiện tại; mở rộng nếu năm học đang sửa nằm ngoài.
+    var namNay = DateTime.Today.Year;
+    var namDau = Math.Min(namNay - 5, tuNam);
+    var namCuoi = Math.Max(namNay + 5, tuNam);
 }
 
 <div class="tieu-de-trang">
@@ -15,9 +23,31 @@
         <input type="hidden" asp-for="Id" />
         <div asp-validation-summary="All" class="alert alert-danger py-2 small"></div>
 
+        <div class="row g-3 mb-2">
+            <div class="col-sm-6">
+                <label class="form-label" for="tuNam">Từ năm</label>
+                <select id="tuNam" name="tuNam" class="form-select">
+                    @for (var nam = namDau; nam <= namCuoi; nam++)
+                    {
+                        <option value="@nam" selected="@(nam == tuNam)">@nam</option>
+                    }
+                </select>
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="denNam">Đến năm</label>
+                <select id="denNam" name="denNam" class="form-select">
+                    @for (var nam = namDau + 1; nam <= namCuoi + 1; nam++)
+                    {
+                        <option value="@nam" selected="@(nam == denNam)">@nam</option>
+                    }
+                </select>
+            </div>
+        </div>
+
         <div class="mb-3">
-            <label class="form-label">Tên năm học</label>
-            <input asp-for="Ten" class="form-control" placeholder="Ví dụ: 2025-2026" />
+            <label class="form-label" for="tenNamHoc">Tên năm học</label>
+            @* Chỉ để xem trước: tên thật do máy chủ ghép từ hai năm đã chọn. *@
+            <input id="tenNamHoc" class="form-control bg-light" value="@($"{tuNam}-{denNam}")" readonly tabindex="-1" />
             <span asp-validation-for="Ten" class="text-danger small"></span>
         </div>
 
@@ -49,4 +79,34 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var tuNam = document.getElementById('tuNam');
+            var denNam = document.getElementById('denNam');
+            var ten = document.getElementById('tenNamHoc');
+            var ngayBatDau = document.getElementById('NgayBatDau');
+            var ngayKetThuc = document.getElementById('NgayKetThuc');
+
+            // Giữ nguyên ngày/tháng, chỉ đổi phần năm (yyyy-MM-dd).
+            function doiNam(o, nam) {
+                if (o.value) o.value = nam + o.value.substring(4);
+            }
+
+            function capNhat(nguon) {
+                var tu = parseInt(tuNam.value, 10);
+                var den = parseInt(denNam.value, 10);
+
+                // Năm học luôn kéo dài đúng một năm: chọn bên nào thì bên kia tự theo.
+                if (nguon === tuNam) { den = tu + 1; denNam.value = den; }
+                else if (nguon === denNam) { tu = den - 1; tuNam.value = tu; }
+
+                ten.value = tu + '-' + den;
+                doiNam(ngayBatDau, tu);
+                doiNam(ngayKetThuc, den);
+            }
+
+            tuNam.addEventListener('change', function () { capNhat(tuNam); });
+            denNam.addEventListener('change', function () { capNhat(denNam); });
+        })();
+    </script>
 }
